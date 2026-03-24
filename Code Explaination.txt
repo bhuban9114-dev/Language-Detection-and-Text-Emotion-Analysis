@@ -1,0 +1,70 @@
+Here’s an explanation of the code in detail:
+
+### Libraries and Imports:
+1. **Flask**: The core framework for the web application. 
+   - `Flask` helps in defining routes (URLs) and handling web requests.
+   - `render_template` renders HTML templates.
+   - `request` is used to handle incoming HTTP requests and user input.
+   - `redirect` and `url_for` are used for URL redirection.
+   - `flash` is used to show notifications (e.g., for login errors).
+   - `session` is used for maintaining user sessions (like login status).
+
+2. **NumPy**: A package for numerical operations. It’s used here to handle arrays, like for the prediction results.
+
+3. **Deep Translator**: The `GoogleTranslator` class is used to translate input text to English if the language isn't English.
+
+4. **TensorFlow/Keras**: For building and using deep learning models. Specifically:
+   - `pad_sequences`: Prepares text sequences to be a fixed length, required by deep learning models.
+   - The `model_sequence` is the sentiment analysis model, which uses these padded sequences for predictions.
+
+5. **Joblib**: A Python library for loading pre-trained machine learning models and other objects like tokenizers and vectorizers. 
+
+### Loading Pre-Trained Models:
+These lines load the pre-trained models and tools needed for the app:
+- **Language Model (`model_lang`)**: This model detects the language of the input text.
+- **Sentiment Model (`model_sequence`)**: This model predicts the sentiment of the text after it’s preprocessed.
+- **Vectorizer (`cv`)**: Transforms the raw text into numerical form (e.g., using CountVectorizer or TF-IDF).
+- **Tokenizer (`tokenizer`)**: Converts the text into a sequence of tokens that the model can understand.
+- **Label Encoder (`label_encoder`)**: Decodes the model’s predicted sentiment into a readable label (e.g., Positive/Negative).
+  
+### Routes and Functions:
+1. **Home Route (`/`)**:
+   - If the user is logged in (determined by the session), it redirects to the `predict_sentiment` page.
+   - Otherwise, it redirects to the login page.
+
+2. **Login Route (`/login`)**:
+   - This route handles login via POST requests.
+   - It checks if the username and password entered match the credentials in the `users` dictionary.
+   - If login is successful, the user is redirected to the `predict_sentiment` route.
+   - If login fails, a flash message with the error is shown.
+
+3. **Logout Route (`/logout`)**:
+   - This route logs the user out by removing the `logged_in` and `username` from the session and redirects them back to the login page.
+
+4. **Predict Sentiment Route (`/predict_sentiment`)**:
+   - The main route for sentiment prediction. It checks if the user is logged in; otherwise, it redirects them to login.
+   - If a POST request is made, it processes the user’s input text:
+     - **Language Detection**: It uses `model_lang` to detect the language of the input. If the text is not in English, it translates it to English using `GoogleTranslator`.
+     - **Text Preprocessing**: 
+       - The input text is transformed using the `cv` vectorizer.
+       - The text is then tokenized using `tokenizer` and padded to a fixed length (`max_length`).
+     - **Sentiment Prediction**: The preprocessed text is fed into `model_sequence` to predict the sentiment. The predicted sentiment is decoded using `label_encoder`.
+   - The results (including detected language, translated text, and predicted sentiment) are passed to the template for rendering.
+
+5. **Translation Function (`translate_to_english`)**:
+   - A helper function to translate non-English text to English using `GoogleTranslator`. If translation fails, the function returns the original text.
+
+### Templates:
+- **login.html**: Contains the login form.
+- **predict_sentiment.html**: Displays the text input form and the sentiment prediction results.
+
+### Key Variables:
+- **max_length**: A constant defining the maximum length for padded input sequences (66 in this case).
+- **users**: A dictionary containing valid usernames and passwords for authentication.
+- **session**: Used for managing user login states.
+
+### Execution:
+- **`app.run(debug=True)`**: Runs the Flask application in debug mode, enabling error messages to be displayed during development.
+
+### In Summary:
+The application allows users to log in, submit text, and have the app detect the text’s language, possibly translate it to English, and then predict its sentiment (positive or negative) using pre-trained models. The use of deep learning models for sentiment analysis, language detection, and translation makes this app an example of integrating multiple machine learning tools into a web application.
